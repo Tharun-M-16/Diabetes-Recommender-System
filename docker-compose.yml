@@ -1,0 +1,45 @@
+# docker-compose.yml
+# Run the full Diabetes Recommender stack (Flask API + React UI) with one command.
+#
+# Local dev:   docker-compose up --build
+# EC2 deploy:  docker-compose pull && docker-compose up -d
+#
+# Replace YOUR_DOCKERHUB_USERNAME with your actual Docker Hub username
+# before pushing images (see DEPLOYMENT.md).
+
+version: "3.8"
+
+services:
+
+  flask-api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: tharun1616/diabetes-recommender-api:latest
+    container_name: flask-api
+    restart: always
+    ports:
+      - "5000:5000"   # exposed for direct testing; nginx proxies /api/* internally
+    environment:
+      - FLASK_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  react-ui:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: tharun1616/diabetes-recommender-ui:latest
+    container_name: react-ui
+    restart: always
+    ports:
+      - "80:80"       # public-facing — the URL you share with others
+    depends_on:
+      - flask-api
+
+networks:
+  default:
+    name: diabetes-recommender-network

@@ -1,0 +1,41 @@
+# .dockerignore
+# Exclude large/irrelevant files from the Docker build context.
+# This keeps image builds fast and images small.
+
+# Python virtual environment (hundreds of MB — never needed in Docker)
+venv/
+.venv/
+
+# Node modules (rebuilt inside Docker via npm ci)
+frontend/node_modules/
+
+# Python byte-code
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Vite build output (rebuilt inside Docker via npm run build)
+frontend/dist/
+
+# Git history
+.git/
+.gitignore
+
+# Editor / OS files
+.vscode/
+.idea/
+**/.DS_Store
+**/Thumbs.db
+
+# PDFs and extracted text (not needed at runtime)
+*.pdf
+pdf_text.txt
+
+# Notebook / data exploration files
+data/
+model/train.py
+model/__pycache__/
+
+# Docs
+README.md
+DEPLOYMENT.md
